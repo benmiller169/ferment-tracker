@@ -1,0 +1,13 @@
+should_trigger:
+  - 'I want to build part 1'
+  - "Let's do piece 3"
+  - 'Start stage 4 with me'
+  - 'next'
+  - 'Carry on where we left off'
+
+should_not_trigger:
+  - 'What does part 5 include?'
+  - 'Fix the typo on the Today page'
+  - 'How much will Home cost each month?'
+  - 'Review my security group code'
+  - 'Add a rule to APP_DESCRIPTION.md'

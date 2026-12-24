@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+. "$(dirname "$0")/common.sh"
+
+git -c core.quotePath=false diff --cached --name-only --diff-filter=d | check_names
+
+if ! gitleaks git --pre-commit --staged --redact --verbose --no-banner --config "$config"; then
+  echo "Stopped: take out what's listed above, git add the file, and commit again." >&2
+  exit 1
+fi

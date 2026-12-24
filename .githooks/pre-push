@@ -1,0 +1,29 @@
+#!/bin/bash
+set -euo pipefail
+. "$(dirname "$0")/common.sh"
+
+remote=$1
+
+stop() {
+  echo "Stopped: nothing was pushed." >&2
+  echo "Deleting it in a new commit isn't enough, because the old commit would still be public." >&2
+  echo "Take it out of the commit it's in, then push again." >&2
+  exit 1
+}
+
+while read -r _ local_sha _ _; do
+  # Git sends all zeros when a branch is being deleted.
+  [[ $local_sha =~ ^0+$ ]] && continue
+
+  # -m includes changes made while merging, which git log leaves out.
+  new="-m $local_sha --not --remotes=$remote"
+
+  git -c core.quotePath=false log --name-only --format= --diff-filter=d $new | check_names || stop
+
+  gitleaks git --redact --verbose --no-banner --config "$config" --log-opts="$new" </dev/null || stop
+
+  {
+    git log --format=%B $new
+    if [ "$(git cat-file -t "$local_sha")" = tag ]; then git cat-file tag "$local_sha" | sed '1,/^$/d'; fi
+  } | gitleaks stdin --redact --verbose --no-banner --config "$config" || stop
+done

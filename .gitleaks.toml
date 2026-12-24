@@ -1,0 +1,58 @@
+title = "Soy Boys"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "factory-key"
+description = "Factory API key"
+regex = '''\bfk-[A-Za-z0-9_-]{20,}'''
+keywords = ["fk-"]
+
+[[rules]]
+id = "google-client-secret"
+description = "Google client secret"
+regex = '''GOCSPX-[A-Za-z0-9_-]{20,}'''
+keywords = ["gocspx-"]
+
+[[rules]]
+id = "database-password"
+description = "Database address with a password in it"
+regex = '''(?i)postgres(?:ql)?://[^\s:/@"'`]+:[^\s@"'`]+@[^\s/:"'`]+'''
+keywords = ["postgres"]
+
+[[rules.allowlists]]
+description = "Throwaway databases in Docker and CI, and values filled in from variables"
+regexTarget = "match"
+regexes = [
+  '''@(?:localhost|127\.0\.0\.1|db|postgres)$''',
+  '''://[^:]+:\$\{?[A-Za-z_]''',
+]
+
+[[rules]]
+id = "aws-account-id"
+description = "AWS account ID"
+regex = '''(?i)(?:arn:aws[a-z-]*:[a-z0-9-]*:[a-z0-9-]*:|account[^\n]{0,40}?\b)(\d{12})\b|\b(\d{12})\.dkr\.ecr\.'''
+keywords = ["arn:aws", "account", "dkr.ecr"]
+
+[[rules.allowlists]]
+description = "Made-up IDs that AWS uses in its own examples"
+regexTarget = "match"
+regexes = ['''123456789012|111122223333|000000000000''']
+
+[[rules]]
+id = "email-address"
+description = "Email address"
+regex = '''[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b'''
+keywords = ["@"]
+
+[[rules.allowlists]]
+description = "Made-up addresses, GitHub's own, and image names such as logo@2x.png"
+regexTarget = "match"
+regexes = [
+  '''(?i)@(?:[a-z0-9-]+\.)*example\.(?:com|org|net)$''',
+  '''(?i)\.(?:test|example|invalid)$''',
+  '''(?i)@users\.noreply\.github\.com$''',
+  '''(?i)^git@github\.com$''',
+  '''(?i)@\d+x\.(?:png|jpe?g|webp|gif|svg)$''',
+]

@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: soyboys
+      # Not a secret: this database only accepts connections from this computer.
+      POSTGRES_PASSWORD: soyboys
+      POSTGRES_DB: soyboys
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Postgres restarts once while setting itself up, and only the final one listens on 127.0.0.1.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "soyboys"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  db-data:

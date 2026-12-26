@@ -1,6 +1,6 @@
 # Soy Boys: build plan
 
-Written 22 December 2026. Changed on 23 December to cover ferments only, to add the design guide, emails, backups and server care, and then to make the app simpler: you list the steps, it says what's due. The last change that day lets you paste a recipe and have the steps filled in. Prices and versions were checked on 22 December. Amazon SES was checked on 23 December.
+Written 22 December 2026. Changed on 23 December to cover ferments only, to add the design guide, emails, backups and server care, and then to make the app simpler: you list the steps, it says what's due. The last change that day lets you paste a recipe and have the steps filled in. Versions were checked on 22 December and Amazon SES on 23 December. The region changed from Ireland to London on 24 December, and the AWS prices were checked again that day.
 
 There are four documents:
 
@@ -23,9 +23,9 @@ You'll run it in two places:
 | Runs on | One small EC2 server and a private Postgres database | An EKS cluster, load balancer and its own database |
 | Lifetime | Always on | Created for a session, then destroyed |
 | Data | Your real batches | A restored copy of a Home backup |
-| Cost | About $36 a month | About $0.30 an hour |
+| Cost | About $37 a month | About $0.30 an hour |
 
-The split matters because the lab would cost about $216 a month if you left it on. It also means you can break the lab without losing the notes on a ferment that takes months.
+The split matters because the lab would cost about $222 a month if you left it on. It also means you can break the lab without losing the notes on a ferment that takes months.
 
 **Stage 5 is a proper finish line.** By then the app is live, secure, backed up and useful. Stages 6 to 11 are the EKS half. If Christmas ends at stage 5, you've still finished something.
 
@@ -395,29 +395,29 @@ Four separate infrastructure folders means `tofu destroy` in `lab/` can't touch 
 
 ## Costs
 
-Ireland (`eu-west-1`), on-demand prices in US dollars before tax.
+London (`eu-west-2`), on-demand prices in US dollars before tax.
 
 | Home, always on | Monthly |
 |---|---:|
-| `t4g.small` server | $13.43 |
-| 20 GB server disk | $1.76 |
+| `t4g.small` server | $13.72 |
+| 20 GB server disk | $1.86 |
 | Public IPv4 address | $3.65 |
-| `db.t4g.micro` Postgres | $12.41 |
-| 20 GB database storage | $2.54 |
+| `db.t4g.micro` Postgres | $13.14 |
+| 20 GB database storage | $2.66 |
 | Six secrets | $2.40 |
 | Email through SES | Under $0.01 |
-| **Total** | **$36.19** |
+| **Total** | **$37.43** |
 
 | Lab, only while it exists | Hourly |
 |---|---:|
-| EKS control plane | $0.100 |
-| One `m7g.large` node | $0.091 |
-| NAT gateway and its address | $0.053 |
-| Load balancer and two addresses | $0.035 |
-| `db.t4g.micro` Postgres | $0.017 |
-| **Total** | **$0.296** |
+| EKS control plane | $0.1000 |
+| One `m7g.large` node | $0.0944 |
+| NAT gateway and its address | $0.0550 |
+| Load balancer and two addresses | $0.0365 |
+| `db.t4g.micro` Postgres | $0.0180 |
+| **Total** | **$0.3039** |
 
-A four-hour lab session is about $1.20. A forgotten lab is about $7.10 a day. These totals leave out the domain, DNS zone, data transfer, logs, backups and lab disks.
+A four-hour lab session is about $1.20. A forgotten lab is about $7.30 a day. These totals leave out the domain, DNS zone, data transfer, logs, backups and lab disks.
 
 Reading recipes isn't in the total, because it depends on your Factory plan. In my tests on 23 December, one recipe used about 300 credits when I pasted the words and 700 from a link, with a small, quick model. Other models and settings used up to 25,000. The [free plan](https://docs.factory.com/pricing/individuals) doesn't include models, so you'd bring your own.
 
@@ -604,7 +604,7 @@ Then ask Droid to break the workflow in one way without telling you what it did.
 9. Your first image, pushed by hand. Build it for `linux/arm64` on your Mac, tag it with the Git commit, sign Docker in with `aws ecr get-login-password`, and push. Stage 5 automates exactly this, so do it slowly once.
 10. The script that fetches the secrets, then Caddy and your app through Docker Compose, using that image. Create the app's own database user and run the migrations first.
 11. The production redirect address in Google.
-12. Amazon SES in Ireland:
+12. Amazon SES in London (`eu-west-2`):
     - Verify your domain by adding the DKIM records SES gives you to your DNS zone. Send from an address on it, such as `hello@your-domain`.
     - Add a DMARC record, `v=DMARC1; p=none`, at `_dmarc.your-domain`.
     - Verify the address you sign in with, by clicking the link SES sends you.
@@ -953,19 +953,19 @@ Change any of these before stage 0. They're cheap to change now and annoying lat
 | Notifications | Email first, all off until you turn one on. Push comes with the Android app | You don't want email at all. Skip SES in stage 4, and lose that lesson |
 | Recipes | Droid reads them on the server, with one tool and no screen. You check the form before you save it | You'd rather not keep a Factory key on a public server. Leave the key out, and the app works without it |
 | Who writes the app | Droid or a workstream writes the screens. You write the infrastructure, CI and permission check | You want more practice with React or SQL. Take one piece of the app yourself |
-| Region | Ireland | You want your data in London. Check the prices again |
+| Region | London | You'd rather save about $1 a month on Home. Ireland is slightly cheaper |
 | Repository | Public, on your personal GitHub | You'd rather keep it private. GitHub Pro gives you branch rules on private repositories, but not required approvals |
 | Planning | Linear, in a personal workspace | You want one fewer tool. GitHub Issues is enough for one person |
 | Artifactory | A workshop, not part of the live app | Never, unless you have a licence to use |
 | Sign-in | Google only | Friends who'll use it don't have Google accounts |
 | Secrets | AWS Secrets Manager, one entry for each | $2.40 a month bothers you. [Parameter Store](https://aws.amazon.com/systems-manager/pricing/) is close to free and works in a similar way, but RDS can't keep its admin password there |
 | Email | Amazon SES in test mode, over SMTP | You want to email people whose addresses you can't verify. Ask AWS for production access |
-| Home hosting | One EC2 server | $36 a month is too much. Running Postgres on the server saves about $15, but you lose the private database lesson and managed backups |
+| Home hosting | One EC2 server | $37 a month is too much. Running Postgres on the server saves about $16, but you lose the private database lesson and managed backups |
 | Kubernetes version | 1.36 | An add-on you need requires another version |
 | Phones and computers | One responsive web app that you can install on either. The Android app comes after stage 5 | You want Android sooner. Finish stage 2 first, because the app needs sign-in |
 | Backups | 35 days in RDS, two years of monthly copies in S3, and a copy on your Mac | You're happy to lose the notes on an old ferment |
 | Server updates | By hand, once a month | You keep forgetting. AWS Systems Manager can apply them on a schedule |
-| Lab nodes | One, in one zone | You want to practise losing a node. A second adds $0.091 an hour |
+| Lab nodes | One, in one zone | You want to practise losing a node. A second adds $0.094 an hour |
 
 ## Your first session
 

@@ -3,7 +3,7 @@ name: build-part
 description: >-
   Builds a part, piece or stage of Soy Boys with its owner, then quizzes them. Use when asked to "build part 1", "next" or "carry on". NOT for questions, small fixes or workstream agents.
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Build a part
@@ -38,15 +38,20 @@ Check these, and tell the owner about any that aren't ready:
 1. **Plan.** Say which part this is. Explain in plain English what you'll build, which files, and why. Ask the owner to predict one thing about how it will behave. **STOP.**
 2. **Build.** Make a branch. Build only this part, with its tests. Run the checks in "When a piece is finished" in `APP_DESCRIPTION.md` that exist so far, and show the results. Go straight on to step 3.
 3. **Walk through it.** Show the two or three files that matter and what happens when someone uses it. Compare the result with the owner's prediction. Say what to try. **STOP.**
-4. **Quiz.** Ask these five, one at a time, and **STOP** after each:
-   - What does it do?
-   - Why is it built this way?
-   - What breaks if we take a part of it away?
-   - Where would you look if it failed?
-   - Make one small change yourself. Suggest which.
+4. **Quiz.** Write five questions about this part, one of each kind below. Name the real file, command, rule or error, and set a situation that could happen. Don't use the kinds as the questions.
 
-   Don't give the answer first. If a reply is vague or wrong, give a hint and ask again.
-5. **Write it down.** Add to `LOG.md`: the part, that it's finished, what the owner learned and what they got wrong. Make the file if it isn't there. It will be public, so leave out anything private. Then commit. **STOP.**
+   | Kind | Example, from part 1a |
+   |---|---|
+   | What it does | `docker compose down` deleted the container and your batches survived. Where were they kept? |
+   | Why it's built this way | The form will check for unknown amounts. Why does the database check too? |
+   | What breaks without a piece | You delete the migration and keep the schema. What still works, and what doesn't? |
+   | Where to look when it fails | You see `relation "batches" does not exist`. What was missed? |
+   | Make a small change | Change one wait in the example data. Which test will fail? |
+
+   Only ask what the owner could work out from what they've seen, run or read. Start with what they predicted or got wrong. Ask one at a time and **STOP** after each, unless they want them together.
+
+   Don't give the answer first. If a reply is vague or wrong, give a hint and ask again. If they don't know, explain the idea with a different example, say where to read more, and ask again.
+5. **Write it down.** Add to `LOG.md`: the part, that it's finished, the questions you asked, what the owner learned and what they got wrong. Make the file if it isn't there. It will be public, so leave out anything private. Then commit. **STOP.**
 
 If the owner wants to finish early, write the step you reached in `LOG.md`.
 

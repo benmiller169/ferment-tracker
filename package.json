@@ -1,0 +1,32 @@
+{
+  "name": "soy-boys",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "db:up": "docker compose up --detach --wait",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env.local db/migrate.ts",
+    "db:seed": "node --env-file-if-exists=.env.local db/seed.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test:db": "vitest run --project db"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "^24.19.5",
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
+    "eslint": "10.17.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}

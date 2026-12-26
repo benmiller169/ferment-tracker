@@ -8,3 +8,4 @@
 *.tfvars
 *.tfplan
 *.dump
+node_modules/
